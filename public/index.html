@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrbitSplit — one payment, split to everyone</title>
+<style>
+  :root { color-scheme: dark; }
+  body { font-family: system-ui, sans-serif; background:#0b1020; color:#e8ecf8; margin:0; padding:2rem 1rem; }
+  main { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 2.2rem; margin: 0 0 .25rem; }
+  .tag { color:#9fb0d8; margin-top:0; }
+  .card { background:#141b33; border:1px solid #26325c; border-radius:14px; padding:1.25rem; margin:1rem 0; }
+  button { background:#5b8cff; color:#fff; border:0; border-radius:10px; padding:.8rem 1.4rem; font-size:1rem; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:wait; }
+  table { width:100%; border-collapse:collapse; margin-top:.75rem; }
+  td, th { text-align:left; padding:.45rem .25rem; border-bottom:1px solid #26325c; font-size:.92rem; }
+  code { font-size:.78rem; word-break:break-all; color:#bcd0ff; }
+  a { color:#8fb4ff; }
+  .ok { color:#5eeaa0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🛰️ OrbitSplit</h1>
+  <p class="tag">The payout router for creator teams. A brand pays one deposit
+  address; OrbitSplit fans the money out to creator, editor, manager and tax
+  reserve by template — atomically, in a single Stellar transaction.</p>
+
+  <div class="card">
+    <p><strong>Live testnet demo.</strong> Creates a team router with a muxed
+    deposit address (one address per team, no new account per team), funds it
+    from Friendbot, then splits <strong>100 XLM</strong> by the creator-team
+    template 50 / 30 / 10 / 10 in <strong>one transaction</strong>. The manager
+    has no wallet yet, so their share lands as a claimable balance.</p>
+    <button id="run">Run the split on testnet</button>
+    <div id="out"></div>
+  </div>
+
+  <div class="card">
+    <p><strong>How it works</strong></p>
+    <p>Stellar transactions can carry up to 100 operations. OrbitSplit turns a
+    percentage split into one operation per person (payment, or create-account
+    for newcomers), computed in stroops with a largest-remainder method so the
+    shares always add up to the exact total — no rounding dust, no missing
+    stroop, one fee, one receipt everyone can verify.</p>
+  </div>
+</main>
+<script>
+const btn = document.getElementById('run');
+const out = document.getElementById('out');
+btn.onclick = async () => {
+  btn.disabled = true;
+  out.innerHTML = '<p>Funding sender and submitting one transaction…</p>';
+  try {
+    const r = await fetch('/api/demo', { method: 'POST' });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'failed');
+    out.innerHTML =
+      "'<p class=\"ok\">✓ Done — one transaction paid everyone.</p>' + '<p>Team deposit address: <code>' + d.depositAddress + '</code></p>' +"
+      '<p>Tx: <a href="' + d.explorerUrl + '" target="_blank" rel="noopener"><code>' + d.hash + '</code></a></p>' +
+      '<table><tr><th>Who</th><th>Share</th><th>Received</th><th>Balance</th></tr>' +
+      d.parts.map(p => '<tr><td>' + p.label + '</td><td>' + p.percent + '%</td><td>' +
+        p.amount + ' XLM</td><td>' + p.balance + ' XLM</td></tr>').join('') +
+      '</table>';
+  } catch (e) {
+    out.innerHTML = '<p>Error: ' + e.message + '</p>';
+  }
+  btn.disabled = false;
+};
+</script>
+</body>
+</html>

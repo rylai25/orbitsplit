@@ -1,0 +1,16 @@
+{
+  "name": "orbitsplit",
+  "version": "1.0.0",
+  "description": "Split one Stellar payment to many people in a single transaction — group remittance & creator revenue splits without a spreadsheet.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "demo": "node src/cli.js",
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^14.0.0"
+  },
+  "engines": { "node": ">=20" }
+}
